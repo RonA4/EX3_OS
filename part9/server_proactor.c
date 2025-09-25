@@ -12,7 +12,7 @@
 #include <pthread.h>
 #include <signal.h>
 
-#define PORT "9034"
+#define PORT "9734"
 
 typedef struct {
     double x, y;
@@ -158,7 +158,7 @@ int process_graph_command(int client_fd, const char* msg) {
     
     if (shared_graph.expected_points > 0 && shared_graph.reading_points < shared_graph.expected_points) {
         double x, y;
-        if (sscanf(msg, "%lf %lf", &x, &y) == 2) {
+        if (sscanf(msg, "%lf,%lf", &x, &y) == 2) {
             add_point(&shared_graph, x, y);
             shared_graph.reading_points++;
             snprintf(response, sizeof(response), "SERVER: Point (%.2f, %.2f) added. %d/%d points\n",

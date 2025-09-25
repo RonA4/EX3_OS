@@ -12,7 +12,7 @@
 #include <pthread.h>
 #include <signal.h>
 
-#define PORT "9034"
+#define PORT "9634"
 
 typedef struct {
     double x, y;
@@ -110,14 +110,12 @@ double convex_hull_area(Graph* g) {
     return fabs(area) / 2.0;
 }
 
-// stdout thread function - מטפל בהדפסה ל-stdout
 void* stdout_thread_func(void* arg) {
     printf("stdout thread started\n");
     
     while (server_running) {
         pthread_mutex_lock(&stdout_mutex);
         
-        // חכה עד שיש area חדש
         while (!has_new_area && server_running) {
             pthread_cond_wait(&stdout_cond, &stdout_mutex);
         }
@@ -128,11 +126,10 @@ void* stdout_thread_func(void* arg) {
         }
         
         double area = last_area;
-        has_new_area = 0; // איפוס הדגל
+        has_new_area = 0; 
         
         pthread_mutex_unlock(&stdout_mutex);
         
-        // הדפסה ל-stdout בהתאם לthreshold
         if (area >= 100.0) {
             printf("At least 100 units belongs to CH\n");
             fflush(stdout);
@@ -203,7 +200,7 @@ int process_graph_command(int client_fd, const char* msg) {
     
     if (shared_graph.expected_points > 0 && shared_graph.reading_points < shared_graph.expected_points) {
         double x, y;
-        if (sscanf(msg, "%lf %lf", &x, &y) == 2) {
+        if (sscanf(msg, "%lf,%lf", &x, &y) == 2) {
             add_point(&shared_graph, x, y);
             shared_graph.reading_points++;
             snprintf(response, sizeof(response), "SERVER: Point (%.2f, %.2f) added. %d/%d points\n",
@@ -217,12 +214,10 @@ int process_graph_command(int client_fd, const char* msg) {
     if (strcmp(msg, "CH") == 0) {
         double area = convex_hull_area(&shared_graph);
         snprintf(response, sizeof(response), "SERVER: Convex Hull Area: %.6f\n", area);
-        
-        // מעיר את ה-stdout thread עם ה-area החדש
         pthread_mutex_lock(&stdout_mutex);
         last_area = area;
         has_new_area = 1;
-        pthread_cond_signal(&stdout_cond); // מעיר את stdout thread
+        pthread_cond_signal(&stdout_cond); 
         pthread_mutex_unlock(&stdout_mutex);
         
         pthread_mutex_unlock(&graph_mutex);
@@ -332,7 +327,6 @@ int main(void) {
     
     init_graph(&shared_graph);
     
-    // יצירת stdout thread
     if (pthread_create(&stdout_thread, NULL, stdout_thread_func, NULL) != 0) {
         perror("Failed to create stdout thread");
         exit(1);

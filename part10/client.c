@@ -10,7 +10,7 @@
 #include <poll.h>
 #include <arpa/inet.h>
 
-#define PORT "9034"
+#define PORT "9634"
 #define MAXDATASIZE 1024
 
 void *get_in_addr(struct sockaddr *sa) {

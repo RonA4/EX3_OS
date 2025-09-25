@@ -10,8 +10,7 @@
 #include <netdb.h>
 #include <math.h>
 #include <signal.h>
-
-#define PORT "9032"
+#define PORT "9034"
 #define MAX_CLIENTS 100
 
 typedef struct {
@@ -345,7 +344,7 @@ void handle_client_activity(int client_fd) {
     newline = strchr(buf, '\r'); 
     if (newline) *newline = '\0';
     
-    printf("📨 Client %d sent: '%s'\n", client_fd, buf);
+    printf(" Client %d sent: '%s'\n", client_fd, buf);
     
     // Find client and process command
     Client* client = find_client(client_fd);
@@ -381,7 +380,7 @@ void cleanup_server(int sig) {
         stopReactor(global_reactor);
     }
     
-    printf("✅ Server shutdown complete\n");
+    printf(" Server shutdown complete\n");
     exit(0);
 }
 

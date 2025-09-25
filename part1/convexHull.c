@@ -69,7 +69,7 @@ int main()
     Point *points = malloc(sizeof(Point) * n);
     for (int i = 0; i < n; ++i)
     {
-        scanf("%f %f", &points[i].x, &points[i].y);
+        scanf("%f,%f", &points[i].x, &points[i].y);
     }
 
     float area = convexHullArea(points, n);

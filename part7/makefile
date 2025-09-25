@@ -3,11 +3,11 @@ CFLAGS = -Wall -pthread
 
 all: client server
 
-client: client/*.c
-	$(CC) $(CFLAGS) client/*.c -o client
+client: client_threaded.c
+	$(CC) $(CFLAGS) client_threaded.c -o client
 
-server: server/*.c
-	$(CC) $(CFLAGS) server/*.c -o server
+server: server_threaded.c
+	$(CC) $(CFLAGS) server_threaded.c -o server
 
 clean:
 	rm -f client server

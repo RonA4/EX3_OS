@@ -11,8 +11,7 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <signal.h>
-
-#define PORT "9032"
+#define PORT "9034"
 #define MAXDATASIZE 1024
 
 // Global variables
@@ -60,25 +59,23 @@ void handle_stdin_input(int fd) {
         fflush(stdout);
         return;
     }
-    
+
     // Handle quit commands
     if (strcmp(input, "quit") == 0 || strcmp(input, "exit") == 0) {
-        printf("🔌 Disconnecting...\n");
+        printf(" Disconnecting...\n");
         should_exit = 1;
         if (global_reactor) {
             stopReactor(global_reactor);
         }
         return;
     }
-    
     // Handle help command
     if (strcmp(input, "help") == 0) {
         print_help();
         printf(">> ");
         fflush(stdout);
         return;
-    }
-    
+    } 
     // Send command to server
     printf(" Sending: '%s'\n", input);
     strcat(input, "\n");  // Add newline for server
@@ -96,7 +93,6 @@ void handle_stdin_input(int fd) {
     printf(">> ");
     fflush(stdout);
 }
-
 // Reactor callback for server socket (server responses)
 void handle_server_response(int fd) {
     char buf[MAXDATASIZE];

@@ -10,7 +10,7 @@
 #include <math.h>
 #include <pthread.h>
 
-#define PORT "9034"
+#define PORT "9134"
 #define MAX_CLIENTS 100
 
 typedef struct {
@@ -170,7 +170,7 @@ int process_graph_command(int client_fd, const char* msg) {
     
     if (shared_graph.expected_points > 0 && shared_graph.reading_points < shared_graph.expected_points) {
         double x, y;
-        if (sscanf(msg, "%lf %lf", &x, &y) == 2) {
+        if (sscanf(msg, "%lf,%lf", &x, &y) == 2) {
             add_point(&shared_graph, x, y);
             shared_graph.reading_points++;
             snprintf(response, sizeof(response), "SERVER: Point (%.2f, %.2f) added. %d/%d points\n",
@@ -239,7 +239,7 @@ void remove_client(int fd) {
 
 void* handle_client(void* arg) {
     int client_fd = *((int*)arg);
-    free(arg); // שחרור הזיכרון שהוקצה ב-main
+    free(arg); 
     
     char buf[256];
     printf("Thread started for client %d\n", client_fd);
@@ -255,11 +255,8 @@ void* handle_client(void* arg) {
             }
             break;
         }
-        
         buf[nbytes] = '\0';
-        
-        // ניקוי תווי סוף שורה
-        char *newline = strchr(buf, '\n'); 
+                char *newline = strchr(buf, '\n'); 
         if (newline) *newline = '\0';
         newline = strchr(buf, '\r'); 
         if (newline) *newline = '\0';

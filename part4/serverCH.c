@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -9,8 +10,6 @@
 #include <netdb.h>
 #include <poll.h>
 #include <math.h>
-#include <pthread.h> // <-- חדש
-
 #define PORT "9034"
 #define MAX_CLIENTS 100
 
@@ -35,9 +34,7 @@ struct pollfd pfds[MAX_CLIENTS + 1];
 int fd_count = 0;
 int listener;
 
-Graph shared_graph;                  // <-- גרף משותף
-pthread_mutex_t graph_mutex = PTHREAD_MUTEX_INITIALIZER; // <-- mutex
-
+Graph shared_graph;                 
 void init_graph(Graph* g) {
     g->capacity = 10;
     g->size = 0;
@@ -191,7 +188,6 @@ void send_to_client(int fd, const char *msg) {
 
 int process_graph_command(Client* client, const char* msg) {
     char response[1024];
-    pthread_mutex_lock(&graph_mutex);
     if (strncmp(msg, "Newgraph ", 9) == 0) {
         int n;
         if (sscanf(msg, "Newgraph %d", &n) == 1) {
@@ -201,7 +197,6 @@ int process_graph_command(Client* client, const char* msg) {
         } else {
             snprintf(response, sizeof(response), "SERVER: Error - Invalid Newgraph format\n");
         }
-        pthread_mutex_unlock(&graph_mutex);
         send_to_client(client->fd, response);
         return 1;
     }
@@ -212,7 +207,6 @@ int process_graph_command(Client* client, const char* msg) {
             shared_graph.reading_points++;
             snprintf(response, sizeof(response), "SERVER: Point (%.2f, %.2f) added. %d/%d points\n",
                      x, y, shared_graph.reading_points, shared_graph.expected_points);
-            pthread_mutex_unlock(&graph_mutex);
             send_to_client(client->fd, response);
             return 1;
         }
@@ -220,7 +214,6 @@ int process_graph_command(Client* client, const char* msg) {
     if (strcmp(msg, "CH") == 0) {
         double area = convex_hull_area(&shared_graph);
         snprintf(response, sizeof(response), "SERVER: Convex Hull Area: %.6f\n", area);
-        pthread_mutex_unlock(&graph_mutex);
         send_to_client(client->fd, response);
         return 1;
     }
@@ -232,7 +225,6 @@ int process_graph_command(Client* client, const char* msg) {
         } else {
             snprintf(response, sizeof(response), "SERVER: Error - Invalid Newpoint format\n");
         }
-        pthread_mutex_unlock(&graph_mutex);
         send_to_client(client->fd, response);
         return 1;
     }
@@ -249,12 +241,17 @@ int process_graph_command(Client* client, const char* msg) {
         } else {
             snprintf(response, sizeof(response), "SERVER: Error - Invalid Removepoint format\n");
         }
-        pthread_mutex_unlock(&graph_mutex);
         send_to_client(client->fd, response);
         return 1;
     }
-    pthread_mutex_unlock(&graph_mutex);
     return 0;
+}
+
+void handle_sigint(int sig) {
+    printf("\nShutting down server...\n");
+    close(listener);           // משחרר את הפורט
+    free_graph(&shared_graph); // משחרר זיכרון
+    exit(0);
 }
 
 int main(void) {
@@ -263,6 +260,7 @@ int main(void) {
     socklen_t addrlen;
     char buf[256];
     char remoteIP[INET6_ADDRSTRLEN];
+    signal(SIGINT, handle_sigint);
     for (int i = 0; i < MAX_CLIENTS; i++) clients[i].fd = 0;
     int fd_size = 5;
     struct pollfd *pfds = malloc(sizeof *pfds * fd_size);

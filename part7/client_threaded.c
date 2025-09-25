@@ -10,7 +10,7 @@
 #include <poll.h>
 #include <arpa/inet.h>
 
-#define PORT "9034"
+#define PORT "9134"
 #define MAXDATASIZE 1024
 
 void *get_in_addr(struct sockaddr *sa) {
@@ -179,6 +179,6 @@ int main(int argc, char *argv[]) {
     }
 
     close(sockfd);
-    printf("Connection closed. Goodbye! 👋\n");
+    printf("Connection closed. Goodbye!\n");
     return 0;
 }

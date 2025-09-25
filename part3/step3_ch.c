@@ -114,7 +114,7 @@ int main() {
         // Check if we're in point-input mode
         else if (expected_points > 0 && reading_points < expected_points) {
             double x, y;
-            if (sscanf(line, "%lf %lf", &x, &y) == 2) {
+            if (sscanf(line, "%lf,%lf", &x, &y) == 2) {
                 add_point(&graph, x, y);
                 reading_points++;
             } else {
