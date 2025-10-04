@@ -1,14 +1,10 @@
 Flat profile:
 
 Each sample counts as 0.01 seconds.
- no time accumulated
-
   %   cumulative   self              self     total           
- time   seconds   seconds    calls  Ts/call  Ts/call  name    
-  0.00      0.00     0.00       23     0.00     0.00  cross
-  0.00      0.00     0.00       10     0.00     0.00  __do_global_dtors_aux
-  0.00      0.00     0.00        1     0.00     0.00  convexHullArea
-  0.00      0.00     0.00        1     0.00     0.00  dyn_add_point
+ time   seconds   seconds    calls  ms/call  ms/call  name    
+100.00      2.80     2.80     1000     2.80     2.80  cmp
+  0.00      2.80     0.00   100000     0.00     0.00  dyn_add_point
 
  %         the percentage of the total running time of the
 time       program used by this function.
@@ -46,21 +42,19 @@ notice and this notice are preserved.
 		     Call graph (explanation follows)
 
 
-granularity: each sample hit covers 4 byte(s) no time propagated
+granularity: each sample hit covers 4 byte(s) for 0.36% of 2.80 seconds
 
 index % time    self  children    called     name
-                0.00    0.00      23/23          convexHullArea [2]
-[1]      0.0    0.00    0.00      23         cross [1]
+                2.80    0.00    1000/1000        main [2]
+[1]    100.0    2.80    0.00    1000         cmp [1]
 -----------------------------------------------
-                0.00    0.00       1/1           main [10]
-[2]      0.0    0.00    0.00       1         convexHullArea [2]
-                0.00    0.00      23/23          cross [1]
+                                                 <spontaneous>
+[2]    100.0    0.00    2.80                 main [2]
+                2.80    0.00    1000/1000        cmp [1]
+                0.00    0.00  100000/100000      dyn_add_point [3]
 -----------------------------------------------
-                0.00    0.00       1/1           main [10]
-[3]      0.0    0.00    0.00       1         dyn_add_point [3]
------------------------------------------------
-                0.00    0.00      10/10          main [10]
-[12]     0.0    0.00    0.00      10         __do_global_dtors_aux [12]
+                0.00    0.00  100000/100000      main [2]
+[3]      0.0    0.00    0.00  100000         dyn_add_point [3]
 -----------------------------------------------
 
  This table describes the call tree of the program, and was sorted by
@@ -153,5 +147,4 @@ notice and this notice are preserved.
 
 Index by function name
 
-  [12] __do_global_dtors_aux   [1] cross
-   [2] convexHullArea          [3] dyn_add_point
+   [1] cmp                     [3] dyn_add_point

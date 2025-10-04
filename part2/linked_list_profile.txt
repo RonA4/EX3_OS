@@ -1,14 +1,13 @@
 Flat profile:
 
 Each sample counts as 0.01 seconds.
- no time accumulated
-
   %   cumulative   self              self     total           
- time   seconds   seconds    calls  Ts/call  Ts/call  name    
-  0.00      0.00     0.00       23     0.00     0.00  cross
-  0.00      0.00     0.00       10     0.00     0.00  list_add_point
-  0.00      0.00     0.00        1     0.00     0.00  convexHullArea
-  0.00      0.00     0.00        1     0.00     0.00  list_to_array
+ time   seconds   seconds    calls  ms/call  ms/call  name    
+ 42.68      1.23     1.23                             cmp
+ 32.93      2.17     0.94     1000     0.94     1.50  convexHullArea
+ 19.34      2.73     0.56 399959000     0.00     0.00  cross
+  5.05      2.87     0.14        1   145.00   145.00  list_to_array
+  0.00      2.87     0.00   100000     0.00     0.00  list_add_point
 
  %         the percentage of the total running time of the
 time       program used by this function.
@@ -46,21 +45,30 @@ notice and this notice are preserved.
 		     Call graph (explanation follows)
 
 
-granularity: each sample hit covers 4 byte(s) no time propagated
+granularity: each sample hit covers 4 byte(s) for 0.35% of 2.87 seconds
 
 index % time    self  children    called     name
-                0.00    0.00      23/23          convexHullArea [3]
-[1]      0.0    0.00    0.00      23         cross [1]
+                                                 <spontaneous>
+[1]     57.3    0.00    1.65                 main [1]
+                0.94    0.56    1000/1000        convexHullArea [2]
+                0.14    0.00       1/1           list_to_array [5]
+                0.00    0.00  100000/100000      list_add_point [6]
 -----------------------------------------------
-                0.00    0.00      10/10          main [11]
-[2]      0.0    0.00    0.00      10         list_add_point [2]
+                0.94    0.56    1000/1000        main [1]
+[2]     52.3    0.94    0.56    1000         convexHullArea [2]
+                0.56    0.00 399959000/399959000     cross [4]
 -----------------------------------------------
-                0.00    0.00       1/1           main [11]
-[3]      0.0    0.00    0.00       1         convexHullArea [3]
-                0.00    0.00      23/23          cross [1]
+                                                 <spontaneous>
+[3]     42.7    1.23    0.00                 cmp [3]
 -----------------------------------------------
-                0.00    0.00       1/1           main [11]
-[4]      0.0    0.00    0.00       1         list_to_array [4]
+                0.56    0.00 399959000/399959000     convexHullArea [2]
+[4]     19.3    0.56    0.00 399959000         cross [4]
+-----------------------------------------------
+                0.14    0.00       1/1           main [1]
+[5]      5.1    0.14    0.00       1         list_to_array [5]
+-----------------------------------------------
+                0.00    0.00  100000/100000      main [1]
+[6]      0.0    0.00    0.00  100000         list_add_point [6]
 -----------------------------------------------
 
  This table describes the call tree of the program, and was sorted by
@@ -153,5 +161,5 @@ notice and this notice are preserved.
 
 Index by function name
 
-   [3] convexHullArea          [2] list_add_point
-   [1] cross                   [4] list_to_array
+   [3] cmp                     [4] cross                   [5] list_to_array
+   [2] convexHullArea          [6] list_add_point

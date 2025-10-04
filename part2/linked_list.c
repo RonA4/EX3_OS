@@ -77,23 +77,32 @@ float convexHullArea(Point* pts, int n) {
 
 int main() {
     struct timespec start, end;
-    float input_data[][2] = {
-        {0,0}, {0,1}, {1,1}, {2,0}, {1.5,0.5}, {1,0.2}, {0.5,0.5}, {2,2}, {0,2}, {1,2}
-    };
-    int input_size = sizeof(input_data)/sizeof(input_data[0]);
+    int input_size = 100000;  
+    srand(time(NULL));
 
-    for (int i = 0; i < input_size; ++i)
-        list_add_point(input_data[i][0], input_data[i][1]);
+    for (int i = 0; i < input_size; ++i) {
+        float x = (float)rand() / RAND_MAX * 1000.0f;
+        float y = (float)rand() / RAND_MAX * 1000.0f;
+        list_add_point(x, y);
+    }
+
     int list_size;
     Point* list_arr = list_to_array(&list_size);
 
+    int runs = 1000;
     clock_gettime(CLOCK_MONOTONIC, &start);
-    float area = convexHullArea(list_arr, list_size);
+    float area = 0.0;
+    for (int r = 0; r < runs; r++) {
+        area = convexHullArea(list_arr, list_size);
+    }
     clock_gettime(CLOCK_MONOTONIC, &end);
 
-    long ns = (end.tv_sec - start.tv_sec) * 1000000000L + (end.tv_nsec - start.tv_nsec);
+    long ns = (end.tv_sec - start.tv_sec) * 1000000000L +
+              (end.tv_nsec - start.tv_nsec);
 
-    printf("Linked List  Area = %.6f  Time: %ld ns\n", area, ns);
+    printf("Linked List  Area = %.6f  Time for %d runs: %ld ns\n",
+           area, runs, ns);
+
     free(list_arr);
     while (list_head) {
         Node* tmp = list_head;
